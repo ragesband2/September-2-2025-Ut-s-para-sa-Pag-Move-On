@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utós para sa Pag-Move On</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .command-number {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .emotion-text {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #2196f3;
+            font-style: italic;
+        }
+
+        .command-text {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .command-text::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, transparent 70%, rgba(255,255,255,0.3) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .command-text:hover::before {
+            opacity: 1;
+        }
+
+        .command-text.active {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #ffc107; }
+            to { box-shadow: 0 0 20px #ffc107, 0 0 30px #ffc107; }
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .interactive-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid #ddd;
+        }
+
+        .interactive-image:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .interactive-image.active {
+            animation: imageGlow 2s infinite alternate;
+        }
+
+        @keyframes imageGlow {
+            from { filter: hue-rotate(0deg) saturate(1); box-shadow: 0 0 10px #667eea; }
+            to { filter: hue-rotate(180deg) saturate(1.5); box-shadow: 0 0 25px #667eea; }
+        }
+
+        .notes {
+            background: #f0f8ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .notes h3 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .notes ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .notes li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .notes li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 12px;
+            }
+            
+            .interactive-image {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Utós para sa Pag-Move On</h1>
+            <p class="subtitle">10 Commandments for Transitioning from Traditional Monogamy to Your Chosen Path</p>
+        </header>
+
+        <div class="table-container">
+            <table id="commandsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Emosyonal na Paghahayag</th>
+                        <th>Utós (Command)</th>
+                        <th>Interaktibo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Command 1 -->
+                    <tr>
+                        <td class="command-number">1</td>
+                        <td>
+                            <div class="emotion-text">"Ayoko na magpakasal sa isa lang."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="1">
+                                Huwag na huwag ikonsidera ang monogamy bilang kailangan. Ituro sa sarili: "Ang monogamy ay hindi lamang opsyon para sa akin."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command1/80/80.jpg" 
+                                     alt="Symbol of breaking free from monogamy constraints" 
+                                     class="interactive-image" data-image="1">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 2 -->
+                    <tr>
+                        <td class="command-number">2</td>
+                        <td>
+                            <div class="emotion-text">"Hindi makamove on kayna ex...focus mga bagong darating."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="2">
+                                Kapag nahihirapan kang lumayo sa ex, sabihin mo sa sarili: "Ang hinahabol ko ay mga bagong oportunidad, hindi ang nakaraan."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command2/80/80.jpg" 
+                                     alt="Forward-looking perspective symbol" 
+                                     class="interactive-image" data-image="2">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 3 -->
+                    <tr>
+                        <td class="command-number">3</td>
+                        <td>
+                            <div class="emotion-text">"Sunugin natin ang close relationship...si ex selosa red flag."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="3">
+                                Kung kinakailangan, lumayo sa mga tao na nagbibigay ng toxic energy. Sabihin: "Ang mga relasyong may red flags ay dapat iwasan, kahit paano."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command3/80/80.jpg" 
+                                     alt="Toxic relationship warning sign" 
+                                     class="interactive-image" data-image="3">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 4 -->
+                    <tr>
+                        <td class="command-number">4</td>
+                        <td>
+                            <div class="emotion-text">"Kung ayaw nina ex...move on iwan si ex may iba naman dyan."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="4">
+                                Huwag hayaang umasa na babalik ang ex. Sabihin: "Ang pag-move on ay hindi depende sa kanila, kundi sa akin mismo."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command4/80/80.jpg" 
+                                     alt="Moving forward without looking back" 
+                                     class="interactive-image" data-image="4">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 5 -->
+                    <tr>
+                        <td class="command-number">5</td>
+                        <td>
+                            <div class="emotion-text">"Move on sa age 30...maraming egg cells na mga karelasyon."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="5">
+                                Itakda ang tiyak na edad o panahon para sa iyong next chapter. Sabihin: "Sa [edad], aking itutulak ang aking plano para sa polygamy."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command5/80/80.jpg" 
+                                     alt="Timeline planning concept" 
+                                     class="interactive-image" data-image="5">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 6 -->
+                    <tr>
+                        <td class="command-number">6</td>
+                        <td>
+                            <div class="emotion-text">"Kung babalik si ex...wag na balikan kasi may third party na yan."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="6">
+                                Kapag bumalik ang ex para sa tradisyonal na setup, sabihin: "Ang aking desisyon ay final. Ang polygamy ang aking napiling landas."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command6/80/80.jpg" 
+                                     alt="Firm decision symbol" 
+                                     class="interactive-image" data-image="6">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 7 -->
+                    <tr>
+                        <td class="command-number">7</td>
+                        <td>
+                            <div class="emotion-text">"Mangabit ka sa mga concubinage basta single safe...kapag taken kasi selosa..."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="7">
+                                Mahalin ang iyong ina, subali't huwag pabayaan na pigilan ka. Sabihin: "Ako ay magdedesisyon para sa aking kaligtasan at kaligayahan."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command7/80/80.jpg" 
+                                     alt="Self-preservation symbol" 
+                                     class="interactive-image" data-image="7">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 8 -->
+                    <tr>
+                        <td class="command-number">8</td>
+                        <td>
+                            <div class="emotion-text">"Marami akong nanay i respect that."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="8">
+                                Tingnan ang mga positibong babaeng impluwensya sa iyong buhay bilang 'ina' sa espirituwal na kahulugan. Sabihin: "Ako ay nagpapasalamat sa lahat ng babae na nagbigay ng aral sa aking buhay."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command8/80/80.jpg" 
+                                     alt="Gratitude and respect symbol" 
+                                     class="interactive-image" data-image="8">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 9 -->
+                    <tr>
+                        <td class="command-number">9</td>
+                        <td>
+                            <div class="emotion-text">"kung mahal ka ni nanay ex...kapag nabuntis si ex nanay sa iba...hindi kita mahal nanay ex..."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="9">
+                                Huwag pabayaan na ikaw ay maging biktima ng pinsala. Sabihin: "Ang aking kalusugan sa emosyon ay mas mahalaga kaysa sa mga pinsala mula sa nakaraan."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command9/80/80.jpg" 
+                                     alt="Emotional healing symbol" 
+                                     class="interactive-image" data-image="9">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Command 10 -->
+                    <tr>
+                        <td class="command-number">10</td>
+                        <td>
+                            <div class="emotion-text">"mapapatawad ko sila maraming consent...wag ipagkalat gusto ko green flag...kasi may third party nasalo sa issue."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="10">
+                                Manatili sa iyong napiling landas ng polygamy. Sabihin: "Ako ay mananatili sa aking desisyon, at hindi ko papayagan na ang mga opinion ng iba ay apektuhan ito."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/command10/80/80.jpg" 
+                                     alt="Commitment and focus symbol" 
+                                     class="interactive-image" data-image="10">
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Bonus Command -->
+                    <tr>
+                        <td class="command-number">BONUS</td>
+                        <td>
+                            <div class="emotion-text">"utak problema wag mo pagkalat please lang kapag ako nagalit 2 choices may iba ka ba o wala."</div>
+                        </td>
+                        <td>
+                            <div class="command-text" data-command="bonus">
+                                Kapag nahihirapan kang kontrolin ang galit, sabihin: "Kapag nagagalit ako, aking iisipin ang dalawang opsyon: manatili sa polygamy o lumayo. Walang iba."
+                            </div>
+                        </td>
+                        <td>
+                            <div class="image-container">
+                                <img src="https://picsum.photos/seed/bonus/80/80.jpg" 
+                                     alt="Calmness and clarity symbol" 
+                                     class="interactive-image" data-image="bonus">
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="notes">
+            <h3>Important Notes:</h3>
+            <ul>
+                <li>The move-on process is personal. These commands support your decision.</li>
+                <li>Always respect others' boundaries.</li>
+                <li>Prioritize consent in all relationships.</li>
+                <li>Seek support from trusted friends or professionals if needed.</li>
+                <li>You're in control of your life. Polygamy can be a chosen path, but emotional health and respect for others always matter.</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>© 2023 Move-On Utós | Designed for Emotional Healing & Growth</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize speech synthesis
+        const synth = window.speechSynthesis;
+
+        // Store voices once loaded
+        let voices = [];
+
+        function loadVoices() {
+            voices = synth.getVoices();
+        }
+
+        // Load voices immediately and on voiceschanged event
+        loadVoices();
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = loadVoices;
+        }
+
+        // Function to speak text
+        function speak(text, commandNumber) {
+            if (!synth || !text.trim()) return;
+
+            // Cancel any ongoing speech
+            synth.cancel();
+
+            // Create utterance
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Find Tagalog voice if available, otherwise use default
+            const tagalogVoice = voices.find(voice => 
+                voice.lang.includes('fil') || voice.name.toLowerCase().includes('tagalog')
+            ) || voices[0];
+            
+            utterance.voice = tagalogVoice;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            // Add some personality based on command number
+            if (commandNumber === 'bonus') {
+                utterance.rate = 1.1;
+                utterance.pitch = 1.2;
+            } else if (commandNumber > 5) {
+                utterance.rate = 0.95;
+            }
+
+            // Speak the text
+            synth.speak(utterance);
+
+            // Log for debugging
+            console.log(`Speaking command ${commandNumber}:`, text.substring(0, 50) + '...');
+        }
+
+        // Handle command text clicks
+        document.querySelectorAll('.command-text').forEach(element => {
+            element.addEventListener('click', function() {
+                const commandNumber = this.getAttribute('data-command');
+                
+                // Remove active class from all elements
+                document.querySelectorAll('.command-text').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.interactive-image').forEach(img => img.classList.remove('active'));
+                
+                // Add active class to clicked element
+                this.classList.add('active');
+                
+                // Get the text content
+                const text = this.textContent.trim();
+                
+                // Speak the text
+                speak(text, commandNumber);
+                
+                // Auto-remove active class after 2 seconds
+                setTimeout(() => {
+                    this.classList.remove('active');
+                }, 2000);
+            });
+        });
+
+        // Handle image clicks
+        document.querySelectorAll('.interactive-image').forEach(image => {
+            image.addEventListener('click', function() {
+                const imageId = this.getAttribute('data-image');
+                
+                // Remove active class from all images
+                document.querySelectorAll('.interactive-image').forEach(img => img.classList.remove('active'));
+                
+                // Add active class to clicked image
+                this.classList.add('active');
+                
+                // Apply visual effect directly
+                this.style.filter = `hue-rotate(${Math.random() * 360}deg) saturate(1.5)`;
+                this.style.boxShadow = `0 0 25px #667eea`;
+                
+                // Reset effects after 2 seconds
+                setTimeout(() => {
+                    this.classList.remove('active');
+                    this.style.filter = '';
+                    this.style.boxShadow = '';
+                }, 2000);
+            });
+        });
+
+        // Add keyboard navigation support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                // Clear all active states
+                document.querySelectorAll('.command-text').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.interactive-image').forEach(img => img.classList.remove('active'));
+                synth.cancel();
+            }
+        });
+
+        // Add touch support for mobile devices
+        document.querySelectorAll('.command-text, .interactive-image').forEach(element => {
+            element.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                this.click();
+            });
+        });
+    </script>
+</body>
+</html>
